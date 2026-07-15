@@ -534,6 +534,22 @@
   </div>
 </div>
 
+<!-- İçe Aktarma Modalı -->
+<div class="overlay" id="importOverlay">
+  <div class="modal modal-confirm">
+    <div class="modal-head">
+      <h2>Verileri İçe Aktar</h2>
+      <button class="close-x" data-close="importOverlay">✕</button>
+    </div>
+    <div class="confirm-body" id="importBody"></div>
+    <div class="confirm-foot" style="flex-wrap:wrap">
+      <button class="btn btn-outline" data-close="importOverlay">Vazgeç</button>
+      <button class="btn btn-danger" id="importReplaceBtn">♻️ Tümünü Değiştir</button>
+      <button class="btn btn-primary" id="importMergeBtn">➕ Mevcutlara Ekle</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 <input type="file" id="importFile" accept=".json,application/json" style="display:none">
 
@@ -1383,6 +1399,7 @@ document.addEventListener("keydown", e => {
 });
 
 // ==================== İÇE AKTARMA ====================
+let pendingImport = null;
 function importData(file) {
   const reader = new FileReader();
   reader.onload = () => {
@@ -1390,38 +1407,53 @@ function importData(file) {
     try { data = JSON.parse(reader.result); } catch (e) { toast("⚠️ Geçersiz JSON dosyası."); return; }
     const list = Array.isArray(data) ? data : (data && data.books);
     if (!Array.isArray(list) || !list.length || !list[0].title) { toast("⚠️ Bu dosya bir kütüphane yedeği değil."); return; }
-    askConfirm("Yedeği Geri Yükle",
-      `<span class="warn-ico">📥</span>Dosyada <b>${list.length}</b> kitap bulundu. Mevcut kütüphanenizin yerine bu yedek yüklenecek. Devam edilsin mi?`,
-      () => {
-        const validCats = new Set(CATEGORIES.map(c => c.name));
-        books = list.map((b, i) => ({
-          id: b.id || ("b" + (i + 1)),
-          title: String(b.title || ""),
-          author: String(b.author || "Bilinmeyen"),
-          category: validCats.has(b.category) ? b.category : "Mantık & Diğer",
-          read: !!b.read,
-          cover: b.cover || "",
-          notes: b.notes || "",
-          meta: b.meta || ""
-        }));
-        nextId = books.reduce((m, b) => {
-          const n = parseInt(String(b.id).replace(/\D/g, ""), 10);
-          return isNaN(n) ? m : Math.max(m, n + 1);
-        }, 1);
-        persist();
-        Object.assign(state, { tab: "library", mode: "folders", category: null, author: null, filter: "all", search: "" });
-        $("searchInput").value = "";
-        render();
-        toast(`📥 ${books.length} kitap içe aktarıldı.`);
-      });
+    const validCats = new Set(CATEGORIES.map(c => c.name));
+    pendingImport = list.map(b => ({
+      title: String(b.title || "").trim(),
+      author: String(b.author || "Bilinmeyen").trim(),
+      category: validCats.has(b.category) ? b.category : "Mantık & Diğer",
+      read: !!b.read,
+      cover: b.cover || "",
+      notes: b.notes || "",
+      meta: b.meta || ""
+    })).filter(b => b.title);
+    if (!pendingImport.length) { toast("⚠️ Dosyada geçerli kitap bulunamadı."); pendingImport = null; return; }
+    $("importBody").innerHTML = `<span class="warn-ico">📥</span>Dosyada <b>${pendingImport.length}</b> kitap bulundu. Nasıl aktarılsın?<br><br>
+      <b>➕ Mevcutlara Ekle:</b> Kütüphaneniz korunur, listede olmayan yeni kitaplar eklenir (aynı yazar + eser varsa atlanır).<br><br>
+      <b>♻️ Tümünü Değiştir:</b> Mevcut kütüphane tamamen silinir, yerine bu liste yüklenir.`;
+    $("importOverlay").classList.add("open");
   };
   reader.readAsText(file);
+}
+function doImport(mode) {
+  if (!pendingImport) return;
+  if (mode === "replace") { books = []; nextId = 1; }
+  const key = b => (b.title + "|" + b.author).toLocaleLowerCase("tr");
+  const have = new Set(books.map(key));
+  let added = 0, skipped = 0;
+  pendingImport.forEach(b => {
+    if (have.has(key(b))) { skipped++; return; }
+    have.add(key(b));
+    books.push(Object.assign({ id: "b" + (nextId++) }, b));
+    added++;
+  });
+  pendingImport = null;
+  persist();
+  Object.assign(state, { tab: "library", mode: "folders", category: null, author: null, filter: "all", search: "" });
+  $("searchInput").value = "";
+  $("importOverlay").classList.remove("open");
+  render();
+  toast(mode === "replace"
+    ? `♻️ Kütüphane değiştirildi: ${added} kitap yüklendi.`
+    : `➕ ${added} yeni kitap eklendi${skipped ? ", " + skipped + " tanesi zaten vardı" : ""}.`);
 }
 $("importBtn").addEventListener("click", () => { $("settingsMenu").classList.remove("open"); $("importFile").click(); });
 $("importFile").addEventListener("change", e => {
   if (e.target.files && e.target.files[0]) importData(e.target.files[0]);
   e.target.value = "";
 });
+$("importMergeBtn").addEventListener("click", () => doImport("merge"));
+$("importReplaceBtn").addEventListener("click", () => doImport("replace"));
 
 // ==================== SERVICE WORKER (PWA) ====================
 if ("serviceWorker" in navigator &&
