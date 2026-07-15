@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kütüphanem — Kişisel Kütüphane</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5a3d29">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kütüphanem">
+<style>
+  :root{
+    --paper:#f3ecdd;
+    --paper-deep:#ece2cc;
+    --card:#fbf7ec;
+    --ink:#3a2e26;
+    --ink-soft:#7a6a58;
+    --coffee:#6f4e37;
+    --coffee-deep:#4e3524;
+    --amber:#c47b1f;
+    --amber-deep:#9a5b10;
+    --amber-soft:#f7e8cf;
+    --green:#5a7d2a;
+    --green-deep:#44621d;
+    --green-soft:#e8f0d8;
+    --line:#dccfb4;
+    --shadow:0 2px 10px rgba(78,53,36,.10);
+    --shadow-lg:0 16px 48px rgba(78,53,36,.28);
+    --radius:14px;
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --hand:'Segoe Print','Bradley Hand','Comic Sans MS',cursive;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--sans);color:var(--ink);background:var(--paper);
+    background-image:
+      radial-gradient(ellipse at top, rgba(255,252,240,.7), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(111,78,55,.025) 0 1px, transparent 1px 28px);
+    min-height:100vh;
+  }
+  button{font-family:inherit;cursor:pointer}
+  input,select,textarea{font-family:inherit}
+
+  /* ============ HEADER ============ */
+  .site-header{
+    background:linear-gradient(160deg,#5a3d29 0%, #6f4e37 55%, #7d5a40 100%);
+    color:#f7efe0;
+    border-bottom:6px solid #3f2a1a;
+    box-shadow:0 4px 18px rgba(63,42,26,.35);
+    position:sticky;top:0;z-index:50;
+  }
+  .header-inner{
+    max-width:1240px;margin:0 auto;padding:14px 22px 0;
+    display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+  .brand-icon{font-size:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+  .brand h1{font-family:var(--serif);font-size:26px;letter-spacing:.5px;font-weight:700}
+  .brand .tagline{font-size:12px;color:#e6d4b8;letter-spacing:.4px}
+  .header-stats{display:flex;gap:10px;flex-wrap:wrap}
+  .stat-chip{
+    background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.15);
+    padding:6px 12px;border-radius:999px;font-size:12.5px;color:#f3e7d0;
+    display:flex;align-items:center;gap:6px;
+  }
+  .stat-chip b{font-size:14px;color:#fff}
+  .stat-chip .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .dot-green{background:#a3c96a}
+  .dot-amber{background:#f0b45c}
+  .icon-btn{
+    background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.18);color:#f3e7d0;
+    width:38px;height:38px;border-radius:10px;font-size:17px;
+    display:flex;align-items:center;justify-content:center;transition:.15s;
+  }
+  .icon-btn:hover{background:rgba(0,0,0,.38);transform:translateY(-1px)}
+  .tabs{max-width:1240px;margin:10px auto 0;padding:0 22px;display:flex;gap:6px;width:100%}
+  .tab{
+    background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.12);border-bottom:none;
+    color:#e8d8bd;padding:10px 22px;border-radius:12px 12px 0 0;font-size:14.5px;font-weight:600;
+    display:flex;align-items:center;gap:8px;transition:.15s;
+  }
+  .tab:hover{color:#fff}
+  .tab.active{background:var(--paper);color:var(--coffee-deep);border-color:transparent}
+
+  /* ============ TOOLBAR ============ */
+  .toolbar{
+    max-width:1240px;margin:0 auto;padding:16px 22px 4px;
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  }
+  .breadcrumb{
+    display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+    font-size:14px;color:var(--ink-soft);margin-right:auto;min-height:34px;
+  }
+  .breadcrumb .crumb{
+    background:none;border:none;color:var(--coffee);font-size:14px;font-weight:600;
+    padding:4px 6px;border-radius:6px;
+  }
+  .breadcrumb .crumb:hover{background:var(--paper-deep);text-decoration:underline}
+  .breadcrumb .crumb.current{color:var(--ink);pointer-events:none;font-weight:700}
+  .breadcrumb .sep{color:#b9a687;font-size:12px}
+  .search-wrap{position:relative}
+  .search-wrap input{
+    padding:9px 12px 9px 34px;border:1.5px solid var(--line);border-radius:10px;
+    background:var(--card);font-size:14px;width:210px;color:var(--ink);outline:none;transition:.15s;
+  }
+  .search-wrap input:focus{border-color:var(--coffee);box-shadow:0 0 0 3px rgba(111,78,55,.12)}
+  .search-wrap .search-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.55}
+  .btn{
+    border:none;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:600;
+    display:inline-flex;align-items:center;gap:7px;transition:.15s;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:var(--coffee);color:#fdf6e9;box-shadow:0 3px 8px rgba(111,78,55,.3)}
+  .btn-primary:hover{background:var(--coffee-deep)}
+  .btn-outline{background:var(--card);color:var(--coffee);border:1.5px solid var(--line)}
+  .btn-outline:hover{border-color:var(--coffee);background:#fff}
+  .btn-outline.on{background:var(--coffee);color:#fdf6e9;border-color:var(--coffee)}
+  .btn-danger{background:#a33d2e;color:#fff}
+  .btn-danger:hover{background:#87291c}
+  .btn-ghost{background:transparent;color:var(--ink-soft);border:1.5px dashed transparent}
+  .btn-ghost:hover{color:var(--coffee);border-color:var(--line)}
+
+  /* filtre çipleri */
+  .filter-chips{display:flex;gap:8px;align-items:center}
+  .chip{
+    border:1.5px solid var(--line);background:var(--card);color:var(--ink-soft);
+    padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;transition:.15s;
+  }
+  .chip:hover{border-color:var(--coffee)}
+  .chip.on-all{background:var(--coffee);border-color:var(--coffee);color:#fdf6e9}
+  .chip.on-read{background:var(--green);border-color:var(--green);color:#fff}
+  .chip.on-unread{background:var(--amber);border-color:var(--amber);color:#fff}
+
+  /* ============ İÇERİK ============ */
+  main{max-width:1240px;margin:0 auto;padding:14px 22px 80px}
+  .section-title{
+    font-family:var(--serif);font-size:20px;color:var(--coffee-deep);
+    margin:18px 0 14px;display:flex;align-items:center;gap:10px;
+  }
+  .section-title small{font-family:var(--sans);font-size:13px;color:var(--ink-soft);font-weight:400}
+  .empty-state{
+    text-align:center;padding:70px 20px;color:var(--ink-soft);
+  }
+  .empty-state .big{font-size:52px;margin-bottom:12px}
+  .empty-state p{font-size:15px}
+
+  /* Kategori (klasör) kartları */
+  .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:16px}
+  .cat-card{
+    background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:18px 18px 14px;box-shadow:var(--shadow);transition:.18s;text-align:left;position:relative;overflow:hidden;
+  }
+  .cat-card::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--cat-color,#6f4e37);
+  }
+  .cat-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(78,53,36,.18);border-color:var(--cat-color,#6f4e37)}
+  .cat-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .cat-ico{
+    font-size:26px;width:52px;height:52px;border-radius:12px;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    background:color-mix(in srgb, var(--cat-color,#6f4e37) 14%, #fff);
+    border:1px solid color-mix(in srgb, var(--cat-color,#6f4e37) 30%, #fff);
+  }
+  .cat-name{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--ink);line-height:1.25}
+  .cat-meta{font-size:12.5px;color:var(--ink-soft);margin-top:2px}
+  .cat-progress{height:7px;background:var(--paper-deep);border-radius:99px;overflow:hidden;margin-top:8px}
+  .cat-progress i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#88ab52);border-radius:99px}
+  .cat-progress-label{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-soft);margin-top:5px}
+
+  /* Yazar kartları */
+  .author-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:13px}
+  .author-card{
+    background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:14px 16px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);
+    transition:.18s;text-align:left;
+  }
+  .author-card:hover{transform:translateY(-2px);border-color:var(--coffee);box-shadow:0 8px 20px rgba(78,53,36,.16)}
+  .author-avatar{
+    width:46px;height:46px;border-radius:50%;flex:none;font-family:var(--serif);
+    display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;
+    background:var(--cat-color,#6f4e37);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);
+  }
+  .author-name{font-weight:700;font-size:15px;color:var(--ink)}
+  .author-meta{font-size:12.5px;color:var(--ink-soft);margin-top:2px;display:flex;gap:8px;align-items:center}
+  .mini-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+  /* ============ KİTAP KARTLARI ============ */
+  .book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:18px}
+  .book-card{
+    background:var(--card);border-radius:12px;padding:10px 10px 12px;position:relative;
+    border:2px solid var(--line);box-shadow:var(--shadow);transition:.18s;text-align:left;width:100%;
+  }
+  .book-card:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(78,53,36,.2)}
+  .book-card.read{border-color:#9dbb6d;background:linear-gradient(180deg,#fbfdf5, var(--card))}
+  .book-card.unread{border-color:#e2b276;background:linear-gradient(180deg,#fdf9f0, var(--card))}
+  .cover{
+    aspect-ratio:2/3;border-radius:7px;overflow:hidden;position:relative;cursor:pointer;
+    box-shadow:0 5px 14px rgba(58,46,38,.3);
+  }
+  .cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .autocover{
+    width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;
+    padding:14px 12px 12px 18px;color:#fdf6e5;position:relative;
+    background:
+      linear-gradient(115deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 42%),
+      repeating-linear-gradient(45deg, rgba(255,255,255,.045) 0 2px, transparent 2px 9px),
+      linear-gradient(160deg, var(--cov1,#6f4e37), var(--cov2,#4e3524));
+  }
+  .autocover::before{ /* kitap sırtı */
+    content:"";position:absolute;left:0;top:0;bottom:0;width:9px;
+    background:linear-gradient(90deg, rgba(0,0,0,.42), rgba(0,0,0,.06) 70%, rgba(255,255,255,.12));
+  }
+  .autocover::after{ /* ince çerçeve */
+    content:"";position:absolute;inset:7px 7px 7px 13px;border:1px solid rgba(253,246,229,.4);border-radius:3px;pointer-events:none;
+  }
+  .autocover .ac-cat{
+    font-size:8.5px;letter-spacing:1.6px;text-transform:uppercase;opacity:.85;font-weight:600;
+    padding-right:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .autocover .ac-title{
+    font-family:var(--serif);font-weight:700;font-size:14.5px;line-height:1.25;
+    text-shadow:0 1px 2px rgba(0,0,0,.35);overflow-wrap:break-word;
+  }
+  .autocover .ac-author{font-size:10px;letter-spacing:.6px;opacity:.92;border-top:1px solid rgba(253,246,229,.45);padding-top:6px}
+  .status-ribbon{
+    position:absolute;top:8px;right:-1px;font-size:9.5px;font-weight:700;letter-spacing:.6px;
+    padding:4px 9px 4px 11px;color:#fff;border-radius:6px 0 0 6px;box-shadow:0 2px 5px rgba(0,0,0,.28);z-index:2;
+  }
+  .ribbon-read{background:var(--green)}
+  .ribbon-unread{background:var(--amber)}
+  .note-pin{position:absolute;top:6px;left:6px;font-size:13px;z-index:2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+  .book-info{padding:10px 3px 0}
+  .book-title{
+    font-family:var(--serif);font-size:14px;font-weight:700;line-height:1.3;color:var(--ink);
+    cursor:pointer;
+  }
+  .book-title:hover{color:var(--coffee);text-decoration:underline}
+  .book-author{font-size:12px;color:var(--ink-soft);margin-top:3px}
+  .book-cat-tag{
+    display:inline-block;font-size:10.5px;font-weight:600;margin-top:7px;
+    padding:2.5px 9px;border-radius:99px;color:#fff;background:var(--cat-color,#6f4e37);opacity:.88;
+  }
+  .book-actions{display:flex;gap:5px;margin-top:9px}
+  .mini-btn{
+    flex:1;border:1px solid var(--line);background:#fff;color:var(--ink-soft);
+    font-size:11.5px;font-weight:600;padding:5px 4px;border-radius:7px;transition:.13s;
+  }
+  .mini-btn:hover{border-color:var(--coffee);color:var(--coffee)}
+  .mini-btn.readtoggle.is-read{background:var(--green-soft);border-color:#b6cd8d;color:var(--green-deep)}
+  .mini-btn.readtoggle.is-unread{background:var(--amber-soft);border-color:#e5c185;color:var(--amber-deep)}
+
+  /* Grup başlıkları (tüm kitaplar görünümü) */
+  .group-head{
+    font-family:var(--serif);font-size:17px;color:var(--coffee-deep);
+    margin:26px 0 12px;padding-bottom:7px;border-bottom:2px solid var(--line);
+    display:flex;align-items:baseline;gap:10px;
+  }
+  .group-head:first-child{margin-top:6px}
+  .group-head small{font-family:var(--sans);font-size:12.5px;color:var(--ink-soft)}
+
+  /* ============ KATALOG ============ */
+  .catalog-card{
+    background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;
+    display:flex;align-items:center;gap:13px;box-shadow:var(--shadow);
+  }
+  .catalog-spine{
+    width:34px;height:52px;border-radius:3px 6px 6px 3px;flex:none;
+    background:linear-gradient(160deg,var(--cov1,#6f4e37),var(--cov2,#4e3524));
+    box-shadow:inset 3px 0 4px rgba(0,0,0,.35), 0 3px 6px rgba(58,46,38,.25);
+  }
+  .catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:13px}
+  .catalog-info{flex:1;min-width:0}
+  .catalog-title{font-family:var(--serif);font-weight:700;font-size:14.5px;color:var(--ink)}
+  .catalog-author{font-size:12.5px;color:var(--ink-soft);margin-top:2px}
+  .catalog-cat{font-size:11px;color:var(--coffee);margin-top:3px;font-weight:600}
+  .add-btn{
+    border:1.5px solid var(--coffee);background:#fff;color:var(--coffee);
+    font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:9px;flex:none;transition:.14s;white-space:nowrap;
+  }
+  .add-btn:hover{background:var(--coffee);color:#fff}
+  .add-btn.added{border-color:#b6cd8d;background:var(--green-soft);color:var(--green-deep);pointer-events:none}
+
+  /* ============ MODALLAR ============ */
+  .overlay{
+    position:fixed;inset:0;background:rgba(46,32,22,.55);backdrop-filter:blur(3px);
+    display:none;align-items:center;justify-content:center;z-index:100;padding:20px;
+  }
+  .overlay.open{display:flex}
+  .modal{
+    background:var(--card);border-radius:18px;box-shadow:var(--shadow-lg);
+    width:100%;max-height:92vh;overflow-y:auto;animation:pop .22s ease;
+    border:1px solid #e5d9be;
+  }
+  @keyframes pop{from{transform:translateY(14px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+  .modal-detail{max-width:780px}
+  .modal-form{max-width:520px}
+  .modal-confirm{max-width:430px}
+  .modal-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:16px 22px;border-bottom:1.5px solid var(--line);
+    position:sticky;top:0;background:var(--card);z-index:2;border-radius:18px 18px 0 0;
+  }
+  .modal-head h2{font-family:var(--serif);font-size:19px;color:var(--coffee-deep)}
+  .close-x{
+    background:var(--paper-deep);border:none;width:32px;height:32px;border-radius:9px;
+    font-size:15px;color:var(--ink-soft);transition:.14s;
+  }
+  .close-x:hover{background:#e0d2b4;color:var(--ink)}
+
+  /* Detay modalı */
+  .detail-body{display:grid;grid-template-columns:250px 1fr;gap:24px;padding:22px}
+  .detail-cover{border-radius:9px;overflow:hidden;box-shadow:0 10px 26px rgba(58,46,38,.35);aspect-ratio:2/3;align-self:start}
+  .detail-cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .detail-info h3{font-family:var(--serif);font-size:24px;line-height:1.25;color:var(--ink)}
+  .detail-author{font-size:15px;color:var(--coffee);font-weight:600;margin-top:6px}
+  .detail-tags{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+  .dtag{font-size:12px;font-weight:700;padding:5px 13px;border-radius:99px}
+  .dtag-cat{color:#fff;background:var(--cat-color,#6f4e37)}
+  .dtag-read{background:var(--green-soft);color:var(--green-deep);border:1px solid #b6cd8d}
+  .dtag-unread{background:var(--amber-soft);color:var(--amber-deep);border:1px solid #e5c185}
+  .detail-note-meta{
+    margin-top:13px;font-size:12.5px;color:var(--ink-soft);background:var(--paper-deep);
+    border-left:3px solid var(--coffee);padding:8px 12px;border-radius:0 8px 8px 0;
+  }
+  .detail-actions{display:flex;gap:9px;margin-top:18px;flex-wrap:wrap}
+  .postit-wrap{padding:0 22px 24px}
+  .postit-label{
+    font-family:var(--serif);font-size:15px;color:var(--coffee-deep);font-weight:700;
+    margin-bottom:9px;display:flex;align-items:center;gap:8px;
+  }
+  .postit{
+    background:linear-gradient(180deg,#fdf3b3,#f9e98d);
+    border-radius:3px;padding:16px 18px 14px;transform:rotate(-.5deg);
+    box-shadow:2px 5px 14px rgba(120,95,20,.3);position:relative;
+  }
+  .postit::before{
+    content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%) rotate(1.5deg);
+    width:110px;height:20px;background:rgba(240,225,170,.75);border-left:1px dashed rgba(160,130,40,.35);
+    border-right:1px dashed rgba(160,130,40,.35);
+  }
+  .postit textarea{
+    width:100%;background:transparent;border:none;outline:none;resize:vertical;
+    min-height:88px;font-family:var(--hand);font-size:14.5px;color:#5c4a12;line-height:1.65;
+  }
+  .postit textarea::placeholder{color:#a89441}
+  .postit-save{
+    margin-top:8px;background:#8a6d13;color:#fdf3b3;border:none;border-radius:8px;
+    font-size:12.5px;font-weight:700;padding:7px 14px;transition:.14s;
+  }
+  .postit-save:hover{background:#6e5710}
+
+  /* Form modalı */
+  .form-body{padding:20px 22px 24px;display:flex;flex-direction:column;gap:14px}
+  .field label{display:block;font-size:13px;font-weight:700;color:var(--coffee-deep);margin-bottom:6px}
+  .field input[type=text],.field input[type=url],.field select,.field textarea{
+    width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;
+    background:#fff;font-size:14px;color:var(--ink);outline:none;transition:.14s;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--coffee);box-shadow:0 0 0 3px rgba(111,78,55,.12)}
+  .field .hint{font-size:11.5px;color:var(--ink-soft);margin-top:5px}
+  .switch-row{
+    display:flex;align-items:center;justify-content:space-between;background:var(--paper-deep);
+    border-radius:10px;padding:11px 14px;
+  }
+  .switch-row span{font-size:14px;font-weight:600}
+  .switch{position:relative;width:52px;height:28px;flex:none}
+  .switch input{opacity:0;width:0;height:0}
+  .slider{
+    position:absolute;inset:0;background:#cbb992;border-radius:99px;transition:.2s;cursor:pointer;
+  }
+  .slider::before{
+    content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;
+    background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.3);
+  }
+  .switch input:checked + .slider{background:var(--green)}
+  .switch input:checked + .slider::before{transform:translateX(24px)}
+  .form-foot{display:flex;gap:10px;justify-content:flex-end;padding:0 22px 22px}
+
+  /* Onay modalı */
+  .confirm-body{padding:22px;font-size:14.5px;line-height:1.6;color:var(--ink)}
+  .confirm-body .warn-ico{font-size:38px;display:block;margin-bottom:10px}
+  .confirm-foot{display:flex;gap:10px;justify-content:flex-end;padding:0 22px 22px}
+
+  /* Ayarlar menüsü */
+  .settings-menu{
+    position:absolute;right:0;top:46px;background:var(--card);border:1.5px solid var(--line);
+    border-radius:12px;box-shadow:var(--shadow-lg);min-width:230px;display:none;overflow:hidden;z-index:60;
+  }
+  .settings-menu.open{display:block}
+  .settings-menu button{
+    display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;
+    padding:12px 16px;font-size:13.5px;color:var(--ink);text-align:left;transition:.12s;
+  }
+  .settings-menu button:hover{background:var(--paper-deep)}
+  .settings-menu button.danger{color:#a33d2e;border-top:1px solid var(--line)}
+  .settings-menu .menu-note{padding:9px 16px;font-size:11px;color:var(--ink-soft);background:var(--paper-deep)}
+
+  /* Toast */
+  #toast{
+    position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);
+    background:var(--coffee-deep);color:#fdf6e9;padding:12px 22px;border-radius:12px;
+    font-size:14px;font-weight:600;box-shadow:var(--shadow-lg);opacity:0;transition:.3s;z-index:200;
+    max-width:88vw;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:640px){
+    .detail-body{grid-template-columns:1fr}
+    .detail-cover{max-width:210px;margin:0 auto}
+    .search-wrap input{width:100%}
+    .brand h1{font-size:21px}
+    .book-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-icon">📚</span>
+      <div>
+        <h1>Kütüphanem</h1>
+        <div class="tagline">Kişisel kitap koleksiyonum</div>
+      </div>
+    </div>
+    <div class="header-stats" id="headerStats"></div>
+    <div style="position:relative">
+      <button class="icon-btn" id="settingsBtn" title="Ayarlar">⚙️</button>
+      <div class="settings-menu" id="settingsMenu">
+        <button id="exportBtn">📤 &nbsp;Verileri Dışa Aktar (JSON)</button>
+        <button id="importBtn">📥 &nbsp;Verileri İçe Aktar (JSON)</button>
+        <button class="danger" id="resetBtn">🗑️ &nbsp;Verileri Sıfırla</button>
+        <div class="menu-note">Sıfırlama, kütüphaneyi orijinal listeye döndürür.</div>
+      </div>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-tab="library" id="tabLibrary">🗂️ Kütüphanem</button>
+    <button class="tab" data-tab="catalog" id="tabCatalog">🏛️ Katalog</button>
+  </nav>
+</header>
+
+<div class="toolbar" id="toolbar">
+  <div class="breadcrumb" id="breadcrumb"></div>
+  <div class="filter-chips" id="filterChips" style="display:none">
+    <button class="chip on-all" data-filter="all">Tümü</button>
+    <button class="chip" data-filter="read">✓ Okundu</button>
+    <button class="chip" data-filter="unread">● Okunacak</button>
+  </div>
+  <div class="search-wrap">
+    <span class="search-ico">🔍</span>
+    <input type="text" id="searchInput" placeholder="Kitap veya yazar ara…">
+  </div>
+  <button class="btn btn-outline" id="viewToggle">📖 Tüm Kitaplar</button>
+  <button class="btn btn-primary" id="addBookBtn">＋ Yeni Kitap</button>
+</div>
+
+<main id="mainContent"></main>
+
+<!-- Detay Modalı -->
+<div class="overlay" id="detailOverlay">
+  <div class="modal modal-detail">
+    <div class="modal-head">
+      <h2>Kitap Detayı</h2>
+      <button class="close-x" data-close="detailOverlay">✕</button>
+    </div>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<!-- Ekle / Düzenle Modalı -->
+<div class="overlay" id="formOverlay">
+  <div class="modal modal-form">
+    <div class="modal-head">
+      <h2 id="formTitle">Yeni Kitap Ekle</h2>
+      <button class="close-x" data-close="formOverlay">✕</button>
+    </div>
+    <div class="form-body">
+      <div class="field">
+        <label for="fTitle">Kitap Adı *</label>
+        <input type="text" id="fTitle" placeholder="Örn: Kürk Mantolu Madonna">
+      </div>
+      <div class="field">
+        <label for="fAuthor">Yazar *</label>
+        <input type="text" id="fAuthor" placeholder="Örn: Sabahattin Ali">
+      </div>
+      <div class="field">
+        <label for="fCategory">Tür / Kategori</label>
+        <select id="fCategory"></select>
+      </div>
+      <div class="field">
+        <label for="fCover">Kapak Resmi (URL)</label>
+        <input type="url" id="fCover" placeholder="https://… (boş bırakılırsa otomatik kapak oluşturulur)">
+        <div class="hint">İnternetten bir resim bağlantısı yapıştırabilirsiniz. Boş kalırsa şık bir otomatik kapak kullanılır.</div>
+      </div>
+      <div class="switch-row">
+        <span>📗 Bu kitabı okudum</span>
+        <label class="switch">
+          <input type="checkbox" id="fRead">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="field">
+        <label for="fNotes">Özel Notlar</label>
+        <textarea id="fNotes" rows="3" placeholder="Kitapla ilgili notlarınız…"></textarea>
+      </div>
+    </div>
+    <div class="form-foot">
+      <button class="btn btn-outline" data-close="formOverlay">Vazgeç</button>
+      <button class="btn btn-primary" id="formSaveBtn">💾 Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- Onay Modalı -->
+<div class="overlay" id="confirmOverlay">
+  <div class="modal modal-confirm">
+    <div class="modal-head">
+      <h2 id="confirmTitle">Emin misiniz?</h2>
+      <button class="close-x" data-close="confirmOverlay">✕</button>
+    </div>
+    <div class="confirm-body" id="confirmBody"></div>
+    <div class="confirm-foot">
+      <button class="btn btn-outline" data-close="confirmOverlay">Vazgeç</button>
+      <button class="btn btn-danger" id="confirmYesBtn">Evet, Devam Et</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<input type="file" id="importFile" accept=".json,application/json" style="display:none">
+
+<script>
+// ==================== VERİ TABANI ====================
+const CATEGORIES = [
+  { id: "turk",     name: "Türk Edebiyatı",      icon: "📕", color: "#8c2f39" },
+  { id: "dunya",    name: "Dünya Edebiyatı",     icon: "🌍", color: "#2c4a6e" },
+  { id: "siir",     name: "Şiir",                icon: "🖋️", color: "#6d3b5e" },
+  { id: "felsefe",  name: "Felsefe & Kuram",     icon: "🦉", color: "#55622e" },
+  { id: "psikoloji",name: "Psikoloji & Eğitim",  icon: "🧠", color: "#a34a2a" },
+  { id: "tarih",    name: "Tarih & Toplum",      icon: "🏛️", color: "#7a5230" },
+  { id: "kisisel",  name: "Kişisel Gelişim",     icon: "✨", color: "#a97b1e" },
+  { id: "sinema",   name: "Sinema & Sanat",      icon: "🎬", color: "#3d3a45" },
+  { id: "utopya",   name: "Ütopya & Distopya",   icon: "🌒", color: "#31575b" },
+  { id: "cocuk",    name: "Çocuk & Gençlik",     icon: "🪁", color: "#c76b1d" },
+  { id: "biyografi",name: "Biyografi & Spor",    icon: "⚽", color: "#3e6b4f" },
+  { id: "mantik",   name: "Mantık & Diğer",      icon: "♟️", color: "#5b616e" }
+];
+
+// s(kategori, yazar, başlık, not)
+function s(c, a, t, n) { return { c: c, a: a, t: t, n: n || "" }; }
+
+const SEED_BOOKS = [
+  // ---------- 1. TÜRK EDEBİYATI ----------
+  s("Türk Edebiyatı","Ahmet Altan","Kristal Denizaltı"),
+  s("Türk Edebiyatı","Ahmet Altan","Ölmek Kolaydır Sevmekten"),
+  s("Türk Edebiyatı","Ahmet Ümit","Sultanı Öldürmek"),
+  s("Türk Edebiyatı","Aslı Erdoğan","Mucizevi Mandarine","Kitap orijinalinde \"Mucizevi Mandarin\"dir."),
+  s("Türk Edebiyatı","Aslı Erdoğan","Bir Kez Daha"),
+  s("Türk Edebiyatı","Aslı Erdoğan","Hayatın Sessizliğinde"),
+  s("Türk Edebiyatı","Cengiz Aytmatov","Gün Olur Asra Bedel"),
+  s("Türk Edebiyatı","Dilek Bilgiç Esen","Bir Kürt Sevdim"),
+  s("Türk Edebiyatı","Ferit Edgü","Abidin"),
+  s("Türk Edebiyatı","Halide Edib Adıvar","Ateşten Gömlek"),
+  s("Türk Edebiyatı","İhsan Oktay Anar","Tiamat"),
+  s("Türk Edebiyatı","İhsan Oktay Anar","Puslu Kıtalar Atlası (?)","Fotoğraflarda sırtı yıprandığı için tam seçilemeyen eser; muhtemelen Puslu Kıtalar Atlası."),
+  s("Türk Edebiyatı","Latife Tekin","Berci Kristin Çöp Masalları"),
+  s("Türk Edebiyatı","Latife Tekin","Sevgili Arsız Ölüm"),
+  s("Türk Edebiyatı","Mehmet Rauf","Eylül"),
+  s("Türk Edebiyatı","Murat Menteş","Ruhi Mücerret"),
+  s("Türk Edebiyatı","Nurdan Gürbilek","Sessizin Payı"),
+  s("Türk Edebiyatı","Nurdan Gürbilek","Vitrinde Yaşamak"),
+  s("Türk Edebiyatı","Nurdan Gürbilek","Kötü Çocuk Türk"),
+  s("Türk Edebiyatı","Oğuz Atay","Tutunamayanlar"),
+  s("Türk Edebiyatı","Sabahattin Ali","Kürk Mantolu Madonna"),
+  s("Türk Edebiyatı","Sabahattin Ali","Sırça Köşk"),
+  s("Türk Edebiyatı","Sabahattin Ali","Kuyucaklı Yusuf"),
+  s("Türk Edebiyatı","Sabahattin Ali","Canım Aliye, Ruhum Filiz"),
+  s("Türk Edebiyatı","Sabahattin Ali","Değirmen"),
+  s("Türk Edebiyatı","Sait Faik Abasıyanık","Semaver"),
+  s("Türk Edebiyatı","Sait Faik Abasıyanık","Şahmerdan"),
+  s("Türk Edebiyatı","Sait Faik Abasıyanık","Medarı Maişet Motoru"),
+  s("Türk Edebiyatı","Sait Faik Abasıyanık","Lüzumsuz Adam"),
+  s("Türk Edebiyatı","Sait Faik Abasıyanık","Sarnıç"),
+  s("Türk Edebiyatı","Sait Faik Abasıyanık","Kumpanya"),
+  s("Türk Edebiyatı","Sait Faik Abasıyanık","Kayıp Aranıyor"),
+  s("Türk Edebiyatı","Sait Faik Abasıyanık","Mahalle Kahvesi"),
+  s("Türk Edebiyatı","Sait Faik Abasıyanık","Bir Takım İnsanlar"),
+  s("Türk Edebiyatı","Sait Faik Abasıyanık","Alemdağ'da Var Bir Yılan"),
+  s("Türk Edebiyatı","Sait Faik Abasıyanık","Seçme Hikâyeler"),
+  s("Türk Edebiyatı","Selahattin Demirtaş","Dad"),
+  s("Türk Edebiyatı","Selahattin Demirtaş","Arafta Düet"),
+  s("Türk Edebiyatı","Selahattin Demirtaş","Efsun"),
+  s("Türk Edebiyatı","Yaşar Kemal","Teneke"),
+  s("Türk Edebiyatı","Yaşar Kemal","Zulmün Artsın"),
+  s("Türk Edebiyatı","Yaşar Kemal","Çakırcalı Efe"),
+  s("Türk Edebiyatı","Yaşar Kemal","Yılanı Öldürseler"),
+  s("Türk Edebiyatı","Yaşar Kemal","Kuşlar da Gitti"),
+  s("Türk Edebiyatı","Yusuf Atılgan","Anayurt Oteli","Kütüphanede 2 farklı baskısı mevcut."),
+  s("Türk Edebiyatı","Zülfü Livaneli","Kardeşimin Hikâyesi"),
+
+  // ---------- 2. DÜNYA EDEBİYATI ----------
+  s("Dünya Edebiyatı","Agatha Christie","Miss Marple'in Son Maceraları"),
+  s("Dünya Edebiyatı","Agatha Christie","Doğu Ekspresinde Cinayet"),
+  s("Dünya Edebiyatı","Agatha Christie","Beş Küçük Domuz"),
+  s("Dünya Edebiyatı","Alexandre Dumas","Siyah Lale"),
+  s("Dünya Edebiyatı","Antoine de Saint-Exupéry","Küçük Prens"),
+  s("Dünya Edebiyatı","Beydeba","Kelile ve Dimne"),
+  s("Dünya Edebiyatı","Charles Dickens","İki Şehrin Hikâyesi"),
+  s("Dünya Edebiyatı","Christy Brown","Sol Ayağım"),
+  s("Dünya Edebiyatı","Eka Kurniawan","Güzellik Bir Yaradır"),
+  s("Dünya Edebiyatı","Ernest Hemingway","Çanlar Kimin İçin Çalıyor"),
+  s("Dünya Edebiyatı","F. Scott Fitzgerald","Muhteşem Gatsby"),
+  s("Dünya Edebiyatı","Franz Kafka","Dönüşüm"),
+  s("Dünya Edebiyatı","Fyodor Dostoyevski","Suç ve Ceza"),
+  s("Dünya Edebiyatı","Fyodor Dostoyevski","Yeraltından Notlar"),
+  s("Dünya Edebiyatı","Fyodor Dostoyevski","Beyaz Geceler"),
+  s("Dünya Edebiyatı","Fyodor Dostoyevski","Kumarbaz"),
+  s("Dünya Edebiyatı","Fyodor Dostoyevski","Karamazov Kardeşler"),
+  s("Dünya Edebiyatı","Fyodor Dostoyevski","Budala"),
+  s("Dünya Edebiyatı","Fyodor Dostoyevski","İnsancıklar"),
+  s("Dünya Edebiyatı","Gabriel García Márquez","Aşk ve Öbür Cinler"),
+  s("Dünya Edebiyatı","Geoffrey Chaucer","Canterbury Hikâyeleri"),
+  s("Dünya Edebiyatı","H. P. Lovecraft","Cthulhu'nun Çağrısı"),
+  s("Dünya Edebiyatı","Homeros","İlyada"),
+  s("Dünya Edebiyatı","Italo Calvino","Zor Sevdalar"),
+  s("Dünya Edebiyatı","Italo Calvino","San Giovanni Yolu"),
+  s("Dünya Edebiyatı","Italo Svevo","Zeno'nun Bilinci"),
+  s("Dünya Edebiyatı","J. D. Salinger","Çavdar Tarlasında Çocuklar"),
+  s("Dünya Edebiyatı","J. M. Coetzee","Michael K. Nasıl Yaşadı"),
+  s("Dünya Edebiyatı","J. M. Coetzee","Demir Çağı"),
+  s("Dünya Edebiyatı","Jack London","Deniz Kurdu"),
+  s("Dünya Edebiyatı","Jack London","Vahşetin Çağrısı"),
+  s("Dünya Edebiyatı","Jack London","Beyaz Diş"),
+  s("Dünya Edebiyatı","Jack London","Ateş Yakmak","Kapaktaki başlık kısmı silik."),
+  s("Dünya Edebiyatı","James Joyce","Ulysses"),
+  s("Dünya Edebiyatı","Jerzy Kosinski","Adımlar"),
+  s("Dünya Edebiyatı","Jorge Luis Borges","Zoologie Fantastique"),
+  s("Dünya Edebiyatı","José Mauro de Vasconcelos","Şeker Portakalı"),
+  s("Dünya Edebiyatı","José Mauro de Vasconcelos","Kardeşim Rüzgâr Kardeşim Deniz"),
+  s("Dünya Edebiyatı","Juan Rulfo","Pedro Páramo"),
+  s("Dünya Edebiyatı","Jules Verne","Seksen Günde Dünya Gezisi"),
+  s("Dünya Edebiyatı","Jules Verne","Denizler Altında Yirmi Bin Fersah"),
+  s("Dünya Edebiyatı","Kazuo Ishiguro","Günden Kalanlar"),
+  s("Dünya Edebiyatı","Lev Tolstoy","Ivan İlyiç'in Ölümü"),
+  s("Dünya Edebiyatı","Maurice Leblanc","Kristal Tıpa","Arsen Lüpen Serisi"),
+  s("Dünya Edebiyatı","Maurice Leblanc","Saat Sekizi Vurdu","Arsen Lüpen Serisi"),
+  s("Dünya Edebiyatı","Maurice Leblanc","Herlock Sholmes'e Karşı","Arsen Lüpen Serisi"),
+  s("Dünya Edebiyatı","Maurice Leblanc","Oyuk İğnenin Esrarı","Arsen Lüpen Serisi"),
+  s("Dünya Edebiyatı","Maurice Leblanc","Sekiz Yüz On Üç","Arsen Lüpen Serisi"),
+  s("Dünya Edebiyatı","Maurice Leblanc","Kontes Cagliostro","Arsen Lüpen Serisi"),
+  s("Dünya Edebiyatı","Miguel de Cervantes","Don Quijote"),
+  s("Dünya Edebiyatı","Natsume Sōseki","Gönül"),
+  s("Dünya Edebiyatı","Natsume Sōseki","On Gece Rüyası"),
+  s("Dünya Edebiyatı","Nawal El Saadawi","Sıfır Noktasındaki Kadın"),
+  s("Dünya Edebiyatı","Olivia Laing","Yalnız Şehir"),
+  s("Dünya Edebiyatı","Osamu Dazai","Palyaço Çiçekleri"),
+  s("Dünya Edebiyatı","Pascal Mercier","Lizbon'a Gece Treni"),
+  s("Dünya Edebiyatı","Patrick Süskind","Koku"),
+  s("Dünya Edebiyatı","Paul Auster","Hayaletler"),
+  s("Dünya Edebiyatı","Robert Louis Stevenson","Dr. Jekyll ile Bay Hyde"),
+  s("Dünya Edebiyatı","Sadi","Gülistan"),
+  s("Dünya Edebiyatı","Salman Rushdie","Jaguar Gülüşü"),
+  s("Dünya Edebiyatı","Salman Rushdie","İki Yıl Sekiz Ay Yirmi Sekiz Gece"),
+  s("Dünya Edebiyatı","Salman Rushdie","Geceyarısı Çocukları"),
+  s("Dünya Edebiyatı","Stefan Zweig","Amok Koşucusu"),
+  s("Dünya Edebiyatı","Stefan Zweig","Satranç"),
+  s("Dünya Edebiyatı","Stefan Zweig","Bir Kadının Hayatından 24 Saat"),
+  s("Dünya Edebiyatı","Stefan Zweig","Yakıcı Sır"),
+  s("Dünya Edebiyatı","Stefan Zweig","Gömülü Şamdan"),
+  s("Dünya Edebiyatı","Stefan Zweig","Bir Çöküşün Öyküsü"),
+  s("Dünya Edebiyatı","Stefan Zweig","Mecburiyet"),
+  s("Dünya Edebiyatı","Stefan Zweig","Hayatın Mucizeleri"),
+  s("Dünya Edebiyatı","Stefan Zweig","Olağanüstü Bir Gece"),
+  s("Dünya Edebiyatı","Stefan Zweig","Korku"),
+  s("Dünya Edebiyatı","Stefan Zweig","Üç Büyük Usta"),
+  s("Dünya Edebiyatı","Stephen King","Sadist"),
+  s("Dünya Edebiyatı","William Golding","Sineklerin Tanrısı"),
+  s("Dünya Edebiyatı","William Shakespeare","Othello"),
+  s("Dünya Edebiyatı","William Shakespeare","Yanlışlıklar Komedyası"),
+  s("Dünya Edebiyatı","William Shakespeare","Aşkın Emeği Boşuna"),
+  s("Dünya Edebiyatı","William Shakespeare","Kral Lear"),
+  s("Dünya Edebiyatı","William Shakespeare","Atinalı Timon"),
+  s("Dünya Edebiyatı","Yu Hua","Yaşamak"),
+
+  // ---------- 3. ŞİİR ----------
+  s("Şiir","Arkadaş Z. Özger","Sakalsız Bir Oğlanın Tragedyası"),
+  s("Şiir","Can Yücel","Gece Vardiyası"),
+  s("Şiir","Can Yücel","Bir Siyasinin Şiirleri"),
+  s("Şiir","Can Yücel","Canfeda"),
+  s("Şiir","Cemal Süreya","Sevda Sözleri"),
+  s("Şiir","Didem Madak","Ah'lar Ağacı"),
+  s("Şiir","Ece Ayhan","Şiirimiz Mor Külhanidir Abiler"),
+  s("Şiir","İsmet Özel","Erbain"),
+  s("Şiir","Nazım Hikmet","Henüz Vakit Varken Gülüm"),
+  s("Şiir","Nazım Hikmet","Çizgilerle Nazım Hikmet"),
+  s("Şiir","Nilgün Marmara","Metinler"),
+  s("Şiir","Nilgün Marmara","Daktiloya Çekilmiş Şiirler"),
+  s("Şiir","Nilgün Marmara","Kâğıtlar"),
+
+  // ---------- 4. FELSEFE & KURAM ----------
+  s("Felsefe & Kuram","Alain","Minerva veya Bilgelik"),
+  s("Felsefe & Kuram","Alberto Manguel","Okumalar Üzerine"),
+  s("Felsefe & Kuram","Alberto Manguel","Okumalar Okuması"),
+  s("Felsefe & Kuram","Charles Baudelaire","Kötülük Çiçekleri"),
+  s("Felsefe & Kuram","Cicero","Dostluk Üzerine"),
+  s("Felsefe & Kuram","E. M. Cioran","Çürümenin Kitabı"),
+  s("Felsefe & Kuram","Erich Auerbach","Mimesis"),
+  s("Felsefe & Kuram","Franco Moretti","Modern Epik"),
+  s("Felsefe & Kuram","Friedrich Nietzsche","Ecce Homo"),
+  s("Felsefe & Kuram","Gaston Bachelard","Mekânın Poetikası"),
+  s("Felsefe & Kuram","Harold Bloom","Batı Kanonu"),
+  s("Felsefe & Kuram","Irvin D. Yalom","Spinoza Problemi"),
+  s("Felsefe & Kuram","Marcus Aurelius","Kendime Düşünceler"),
+  s("Felsefe & Kuram","Molière","Cimri"),
+  s("Felsefe & Kuram","Platon","Devlet"),
+  s("Felsefe & Kuram","Platon","Sokrates'in Savunması"),
+  s("Felsefe & Kuram","Sun Tzu","Savaş Sanatı"),
+  s("Felsefe & Kuram","T. Cleary","Konfüçyüs Düşüncesinin Temelleri"),
+  s("Felsefe & Kuram","Theodor W. Adorno","Edebiyat Yazıları"),
+  s("Felsefe & Kuram","Voltaire","Candide ya da İyimserlik"),
+
+  // ---------- 5. PSİKOLOJİ & EĞİTİM ----------
+  s("Psikoloji & Eğitim","Alfred Adler","Yaşama Sanatı"),
+  s("Psikoloji & Eğitim","Carl Gustav Jung","Rüyalar"),
+  s("Psikoloji & Eğitim","Doğan Cüceloğlu","Var mısın?"),
+  s("Psikoloji & Eğitim","Gabor Maté","Normal Efsanesi"),
+  s("Psikoloji & Eğitim","Gabor Maté","Dağınık Zihinler"),
+  s("Psikoloji & Eğitim","Gary Small","Bir Psikiyatristin Gizli Defteri"),
+  s("Psikoloji & Eğitim","Gülsüren Budayıcıoğlu","Madalyonun İçi"),
+  s("Psikoloji & Eğitim","Irvin D. Yalom","Günübirlik Hayatlar"),
+  s("Psikoloji & Eğitim","Serol Teber","Melankoli"),
+  s("Psikoloji & Eğitim","Sigmund Freud","Cinsellik Üzerine"),
+
+  // ---------- 6. TARİH & TOPLUM ----------
+  s("Tarih & Toplum","Charles Darwin","Türlerin Kökeni"),
+  s("Tarih & Toplum","Jared Diamond","Tüfek, Mikrop ve Çelik"),
+  s("Tarih & Toplum","Kolektif","Toplumları Sarsan 100 Gün"),
+  s("Tarih & Toplum","Mickaël Launay","Matematiğin Kısa Tarihi"),
+  s("Tarih & Toplum","Şevket Pamuk","Osmanlı Ekonomisi"),
+  s("Tarih & Toplum","Yuval Noah Harari","Homo Deus"),
+
+  // ---------- 7. KİŞİSEL GELİŞİM ----------
+  s("Kişisel Gelişim","Albert Einstein","Aforizmalar"),
+  s("Kişisel Gelişim","Fyodor Dostoyevski","Aforizmalar"),
+  s("Kişisel Gelişim","Lev Tolstoy","Aforizmalar"),
+
+  // ---------- 8. SİNEMA & SANAT ----------
+  s("Sinema & Sanat","Akira Kurosawa","Kurbağa Yağ Satıcısı","Kitabın orijinal adı \"Kurbağa Yağı Satıcısı\"dır."),
+  s("Sinema & Sanat","Derleme","Stanley Kubrick"),
+  s("Sinema & Sanat","Ingmar Bergman","Sinematografi İnsan Yüzüdür"),
+  s("Sinema & Sanat","Luis Buñuel","Son Nefesim"),
+
+  // ---------- 9. ÜTOPYA & DİSTOPYA ----------
+  s("Ütopya & Distopya","Aldous Huxley","Cesur Yeni Dünya"),
+  s("Ütopya & Distopya","Anthony Burgess","Otomatik Portakal"),
+  s("Ütopya & Distopya","George Orwell","1984"),
+  s("Ütopya & Distopya","George Orwell","Hayvan Çiftliği"),
+  s("Ütopya & Distopya","Thomas More","Ütopya"),
+
+  // ---------- 10. ÇOCUK & GENÇLİK ----------
+  s("Çocuk & Gençlik","Arthur Conan Doyle","Sherlock","Genç okur baskısı."),
+  s("Çocuk & Gençlik","Bilinmeyen","Sır Perdesi Aralanıyor","Kitap sırtından yazar adı okunamayan çocuk kitabı."),
+  s("Çocuk & Gençlik","J. K. Rowling","Harry Potter ve Sırlar Odası"),
+  s("Çocuk & Gençlik","Miguel de Cervantes","Don Kişot'un Serüvenleri","Kısaltılmış çocuk baskısı."),
+  s("Çocuk & Gençlik","N. H. Kleinbaum","Ölü Ozanlar Derneği"),
+  s("Çocuk & Gençlik","Samed Behrengi","Küçük Kara Balık"),
+  s("Çocuk & Gençlik","Selahattin Enis","Bataklık Çiçeği"),
+
+  // ---------- 11. BİYOGRAFİ & SPOR ----------
+  s("Biyografi & Spor","Luca Caioli","Messi"),
+
+  // ---------- 12. MANTIK & DİĞER ----------
+  s("Mantık & Diğer","Anonim","Acayip Yaratıklar Sözlüğü"),
+  s("Mantık & Diğer","Anonim","Tûtînâme"),
+  s("Mantık & Diğer","Şafak Ural","Temel Mantık")
+];
+
+// ==================== KATALOG (Klasik / Temel Eserler) ====================
+const CATALOG_BOOKS = [
+  s("Türk Edebiyatı","Yaşar Kemal","İnce Memed"),
+  s("Türk Edebiyatı","Ahmet Hamdi Tanpınar","Saatleri Ayarlama Enstitüsü"),
+  s("Türk Edebiyatı","Ahmet Hamdi Tanpınar","Huzur"),
+  s("Türk Edebiyatı","Yusuf Atılgan","Aylak Adam"),
+  s("Türk Edebiyatı","Orhan Kemal","Bereketli Topraklar Üzerinde"),
+  s("Türk Edebiyatı","Yakup Kadri Karaosmanoğlu","Yaban"),
+  s("Türk Edebiyatı","Reşat Nuri Güntekin","Çalıkuşu"),
+  s("Türk Edebiyatı","Halid Ziya Uşaklıgil","Mai ve Siyah"),
+  s("Türk Edebiyatı","Halid Ziya Uşaklıgil","Aşk-ı Memnu"),
+  s("Türk Edebiyatı","Orhan Pamuk","Beyaz Kale"),
+  s("Türk Edebiyatı","Orhan Pamuk","Kara Kitap"),
+  s("Türk Edebiyatı","Sevgi Soysal","Yenişehir'de Bir Öğle Vakti"),
+  s("Dünya Edebiyatı","Lev Tolstoy","Savaş ve Barış"),
+  s("Dünya Edebiyatı","Lev Tolstoy","Anna Karenina"),
+  s("Dünya Edebiyatı","Gustave Flaubert","Madame Bovary"),
+  s("Dünya Edebiyatı","Victor Hugo","Sefiller"),
+  s("Dünya Edebiyatı","Victor Hugo","Notre Dame'ın Kamburu"),
+  s("Dünya Edebiyatı","Gabriel García Márquez","Yüzyıllık Yalnızlık"),
+  s("Dünya Edebiyatı","Gabriel García Márquez","Kolera Günlerinde Aşk"),
+  s("Dünya Edebiyatı","Franz Kafka","Dava"),
+  s("Dünya Edebiyatı","Franz Kafka","Şato"),
+  s("Dünya Edebiyatı","Albert Camus","Yabancı"),
+  s("Dünya Edebiyatı","Albert Camus","Veba"),
+  s("Dünya Edebiyatı","Harper Lee","Bülbülü Öldürmek"),
+  s("Dünya Edebiyatı","John Steinbeck","Fareler ve İnsanlar"),
+  s("Dünya Edebiyatı","John Steinbeck","Gazap Üzümleri"),
+  s("Dünya Edebiyatı","Herman Melville","Moby Dick"),
+  s("Dünya Edebiyatı","Emily Brontë","Uğultulu Tepeler"),
+  s("Dünya Edebiyatı","Charlotte Brontë","Jane Eyre"),
+  s("Dünya Edebiyatı","Jane Austen","Gurur ve Önyargı"),
+  s("Dünya Edebiyatı","J. W. von Goethe","Genç Werther'in Acıları"),
+  s("Dünya Edebiyatı","J. W. von Goethe","Faust"),
+  s("Dünya Edebiyatı","Dante Alighieri","İlahi Komedya"),
+  s("Dünya Edebiyatı","Homeros","Odysseia"),
+  s("Dünya Edebiyatı","Honoré de Balzac","Goriot Baba"),
+  s("Dünya Edebiyatı","Stendhal","Kırmızı ve Siyah"),
+  s("Dünya Edebiyatı","İvan Gonçarov","Oblomov"),
+  s("Dünya Edebiyatı","İvan Turgenyev","Babalar ve Oğullar"),
+  s("Dünya Edebiyatı","Nikolay Gogol","Ölü Canlar"),
+  s("Dünya Edebiyatı","Mihail Bulgakov","Usta ile Margarita"),
+  s("Dünya Edebiyatı","Anton Çehov","Vişne Bahçesi"),
+  s("Dünya Edebiyatı","Umberto Eco","Gülün Adı"),
+  s("Şiir","Cahit Sıtkı Tarancı","Otuz Beş Yaş"),
+  s("Şiir","Cemal Süreya","Üvercinka"),
+  s("Şiir","Orhan Veli Kanık","Bütün Şiirleri"),
+  s("Şiir","Turgut Uyar","Büyük Saat"),
+  s("Felsefe & Kuram","Friedrich Nietzsche","Böyle Buyurdu Zerdüşt"),
+  s("Felsefe & Kuram","Albert Camus","Sisifos Söyleni"),
+  s("Felsefe & Kuram","Michel de Montaigne","Denemeler"),
+  s("Felsefe & Kuram","Baruch Spinoza","Etika"),
+  s("Felsefe & Kuram","Aristoteles","Nikomakhos'a Etik"),
+  s("Felsefe & Kuram","Jean-Jacques Rousseau","İtiraflar"),
+  s("Psikoloji & Eğitim","Viktor E. Frankl","İnsanın Anlam Arayışı"),
+  s("Psikoloji & Eğitim","Erich Fromm","Sevme Sanatı"),
+  s("Tarih & Toplum","Yuval Noah Harari","Sapiens: İnsan Türünün Kısa Bir Tarihi"),
+  s("Tarih & Toplum","Mustafa Kemal Atatürk","Nutuk"),
+  s("Ütopya & Distopya","Ray Bradbury","Fahrenheit 451"),
+  s("Ütopya & Distopya","Yevgeni Zamyatin","Biz"),
+  s("Ütopya & Distopya","Margaret Atwood","Damızlık Kızın Öyküsü"),
+  s("Çocuk & Gençlik","Michael Ende","Momo"),
+  s("Çocuk & Gençlik","Roald Dahl","Charlie'nin Çikolata Fabrikası"),
+  s("Çocuk & Gençlik","Robert Louis Stevenson","Define Adası"),
+  s("Sinema & Sanat","Andrey Tarkovski","Mühürlenmiş Zaman"),
+  s("Biyografi & Spor","Stefan Zweig","Dünün Dünyası")
+];
+// ==================== DEPOLAMA (localStorage + güvenli yedek) ====================
+const store = (() => {
+  const KEY = "kutuphanem-v1";
+  let mem = null;
+  let usable = false;
+  try { localStorage.setItem("__kt", "1"); localStorage.removeItem("__kt"); usable = true; } catch (e) { usable = false; }
+  return {
+    load() {
+      if (usable) { try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch (e) {} }
+      return mem;
+    },
+    save(data) {
+      mem = data;
+      if (usable) { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+    },
+    clear() {
+      mem = null;
+      if (usable) { try { localStorage.removeItem(KEY); } catch (e) {} }
+    }
+  };
+})();
+
+// ==================== DURUM ====================
+let books = [];
+let nextId = 1;
+const state = {
+  tab: "library",      // library | catalog
+  mode: "folders",     // folders | all
+  category: null,      // seçili kategori adı
+  author: null,        // seçili yazar
+  filter: "all",       // all | read | unread
+  search: ""
+};
+let editingId = null;
+let confirmAction = null;
+
+function seedBooks() {
+  nextId = 1;
+  return SEED_BOOKS.map(b => ({
+    id: "b" + (nextId++),
+    title: b.t, author: b.a, category: b.c,
+    read: false, cover: "", notes: "", meta: b.n || ""
+  }));
+}
+function persist() { store.save({ books, nextId }); }
+function initData() {
+  const saved = store.load();
+  if (saved && Array.isArray(saved.books) && saved.books.length) {
+    books = saved.books; nextId = saved.nextId || (books.length + 1);
+  } else {
+    books = seedBooks(); persist();
+  }
+}
+
+// ==================== YARDIMCILAR ====================
+const $ = id => document.getElementById(id);
+const trSort = (a, b) => a.localeCompare(b, "tr");
+function escapeHtml(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function catOf(name) { return CATEGORIES.find(c => c.name === name) || { name: name, icon: "📚", color: "#6f4e37" }; }
+function shade(hex, pct) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  const t = pct < 0 ? 0 : 255, p = Math.abs(pct) / 100;
+  r = Math.round((t - r) * p + r); g = Math.round((t - g) * p + g); b = Math.round((t - b) * p + b);
+  return "#" + ((r << 16) | (g << 8) | b).toString(16).padStart(6, "0");
+}
+function hashCode(str) { let h = 0; for (let i = 0; i < str.length; i++) { h = (h * 31 + str.charCodeAt(i)) | 0; } return Math.abs(h); }
+function coverColors(book) {
+  const base = catOf(book.category).color;
+  const v = (hashCode(book.title) % 4) * 6 - 6; // -6..12 arası ton oynaması
+  return { c1: shade(base, 14 + v), c2: shade(base, -30) };
+}
+function initials(name) {
+  const parts = name.trim().split(/\s+/);
+  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toLocaleUpperCase("tr");
+}
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => t.classList.remove("show"), 2600);
+}
+function autoCoverHtml(book, large) {
+  const { c1, c2 } = coverColors(book);
+  const cat = catOf(book.category);
+  return `<div class="autocover" style="--cov1:${c1};--cov2:${c2};${large ? "padding:22px 18px 18px 26px" : ""}">
+    <div class="ac-cat">${escapeHtml(cat.name)}</div>
+    <div class="ac-title" style="${large ? "font-size:21px" : ""}">${escapeHtml(book.title)}</div>
+    <div class="ac-author" style="${large ? "font-size:12.5px" : ""}">${escapeHtml(book.author)}</div>
+  </div>`;
+}
+function coverHtml(book, large) {
+  let html = autoCoverHtml(book, large);
+  if (book.cover) {
+    html += `<img src="${escapeHtml(book.cover)}" alt="${escapeHtml(book.title)}"
+      style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"
+      onerror="this.style.display='none'">`;
+  }
+  return html;
+}
+
+// ==================== İSTATİSTİK & BREADCRUMB ====================
+function renderHeaderStats() {
+  const total = books.length, read = books.filter(b => b.read).length;
+  $("headerStats").innerHTML = `
+    <span class="stat-chip">📚 Toplam <b>${total}</b></span>
+    <span class="stat-chip"><span class="dot dot-green"></span> Okundu <b>${read}</b></span>
+    <span class="stat-chip"><span class="dot dot-amber"></span> Okunacak <b>${total - read}</b></span>`;
+}
+function renderBreadcrumb() {
+  const bc = $("breadcrumb");
+  if (state.tab === "catalog") {
+    bc.innerHTML = `<button class="crumb current">🏛️ Katalog</button>`;
+    return;
+  }
+  let html = `<button class="crumb ${(!state.category && state.mode === "folders" && !state.search) ? "current" : ""}" data-nav="home">📚 Kütüphanem</button>`;
+  if (state.search) {
+    html += `<span class="sep">›</span><button class="crumb current">🔍 Arama: "${escapeHtml(state.search)}"</button>`;
+  } else if (state.mode === "all") {
+    html += `<span class="sep">›</span><button class="crumb current">Tüm Kitaplar</button>`;
+  } else {
+    if (state.category) {
+      html += `<span class="sep">›</span><button class="crumb ${state.author ? "" : "current"}" data-nav="category">${escapeHtml(state.category)}</button>`;
+    }
+    if (state.author) {
+      html += `<span class="sep">›</span><button class="crumb current">${escapeHtml(state.author)}</button>`;
+    }
+  }
+  bc.innerHTML = html;
+}
+
+// ==================== GÖRÜNÜMLER ====================
+function filteredBySearch(list) {
+  const q = state.search.toLocaleLowerCase("tr");
+  return list.filter(b =>
+    b.title.toLocaleLowerCase("tr").includes(q) ||
+    b.author.toLocaleLowerCase("tr").includes(q)
+  );
+}
+function applyReadFilter(list) {
+  if (state.filter === "read") return list.filter(b => b.read);
+  if (state.filter === "unread") return list.filter(b => !b.read);
+  return list;
+}
+
+function bookCardHtml(book, showCat) {
+  const cat = catOf(book.category);
+  return `<div class="book-card ${book.read ? "read" : "unread"}" style="--cat-color:${cat.color}">
+    <div class="cover" data-action="detail" data-id="${book.id}">
+      ${coverHtml(book, false)}
+      <span class="status-ribbon ${book.read ? "ribbon-read" : "ribbon-unread"}">${book.read ? "✓ OKUNDU" : "OKUNACAK"}</span>
+      ${book.notes ? '<span class="note-pin" title="Özel not var">📌</span>' : ""}
+    </div>
+    <div class="book-info">
+      <div class="book-title" data-action="detail" data-id="${book.id}">${escapeHtml(book.title)}</div>
+      <div class="book-author">${escapeHtml(book.author)}</div>
+      ${showCat ? `<span class="book-cat-tag">${cat.icon} ${escapeHtml(cat.name)}</span>` : ""}
+      <div class="book-actions">
+        <button class="mini-btn readtoggle ${book.read ? "is-read" : "is-unread"}" data-action="toggleRead" data-id="${book.id}" title="Okundu durumunu değiştir">
+          ${book.read ? "✓ Okundu" : "● Okunacak"}
+        </button>
+        <button class="mini-btn" data-action="edit" data-id="${book.id}" title="Düzenle">✎</button>
+        <button class="mini-btn" data-action="delete" data-id="${book.id}" title="Sil">🗑</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderCategories() {
+  const grid = CATEGORIES.map(cat => {
+    const list = books.filter(b => b.category === cat.name);
+    if (!list.length) return "";
+    const authors = new Set(list.map(b => b.author)).size;
+    const read = list.filter(b => b.read).length;
+    const pct = list.length ? Math.round(read / list.length * 100) : 0;
+    return `<button class="cat-card" style="--cat-color:${cat.color}" data-action="openCategory" data-cat="${escapeHtml(cat.name)}">
+      <div class="cat-head">
+        <span class="cat-ico">${cat.icon}</span>
+        <div>
+          <div class="cat-name">${escapeHtml(cat.name)}</div>
+          <div class="cat-meta">${list.length} kitap · ${authors} yazar</div>
+        </div>
+      </div>
+      <div class="cat-progress"><i style="width:${pct}%"></i></div>
+      <div class="cat-progress-label"><span>${read} okundu</span><span>%${pct}</span></div>
+    </button>`;
+  }).join("");
+  $("mainContent").innerHTML = `
+    <div class="section-title">🗂️ Türler / Kategoriler <small>Bir kategoriye tıklayarak yazarları görün</small></div>
+    <div class="cat-grid">${grid}</div>`;
+}
+
+function renderAuthors() {
+  const cat = catOf(state.category);
+  const list = books.filter(b => b.category === state.category);
+  const byAuthor = {};
+  list.forEach(b => { (byAuthor[b.author] = byAuthor[b.author] || []).push(b); });
+  const authors = Object.keys(byAuthor).sort(trSort);
+  if (!authors.length) { renderEmpty("Bu kategoride henüz kitap yok."); return; }
+  const grid = authors.map(a => {
+    const bs = byAuthor[a];
+    const read = bs.filter(b => b.read).length;
+    return `<button class="author-card" style="--cat-color:${cat.color}" data-action="openAuthor" data-author="${escapeHtml(a)}">
+      <span class="author-avatar">${escapeHtml(initials(a))}</span>
+      <div>
+        <div class="author-name">${escapeHtml(a)}</div>
+        <div class="author-meta">
+          <span>${bs.length} kitap</span>
+          <span><span class="mini-dot dot-green" style="background:#7da34a"></span> ${read}</span>
+          <span><span class="mini-dot" style="background:#dd9a3f"></span> ${bs.length - read}</span>
+        </div>
+      </div>
+    </button>`;
+  }).join("");
+  $("mainContent").innerHTML = `
+    <div class="section-title">${cat.icon} ${escapeHtml(cat.name)} — Yazarlar <small>${authors.length} yazar</small></div>
+    <div class="author-grid">${grid}</div>`;
+}
+
+function renderAuthorBooks() {
+  let list = books.filter(b => b.category === state.category && b.author === state.author)
+    .sort((a, b) => trSort(a.title, b.title));
+  if (!list.length) { state.author = null; render(); return; }
+  $("mainContent").innerHTML = `
+    <div class="section-title">✍️ ${escapeHtml(state.author)} <small>${list.length} kitap</small></div>
+    <div class="book-grid">${list.map(b => bookCardHtml(b, false)).join("")}</div>`;
+}
+
+function renderAllBooks() {
+  let list = applyReadFilter(books);
+  if (!list.length) { renderEmpty("Bu filtreye uyan kitap bulunamadı."); return; }
+  let html = "";
+  CATEGORIES.forEach(cat => {
+    const inCat = list.filter(b => b.category === cat.name)
+      .sort((a, b) => trSort(a.author, b.author) || trSort(a.title, b.title));
+    if (!inCat.length) return;
+    html += `<div class="group-head">${cat.icon} ${escapeHtml(cat.name)} <small>${inCat.length} kitap</small></div>
+      <div class="book-grid">${inCat.map(b => bookCardHtml(b, false)).join("")}</div>`;
+  });
+  $("mainContent").innerHTML = html || "";
+}
+
+function renderSearchResults() {
+  let list = applyReadFilter(filteredBySearch(books)).sort((a, b) => trSort(a.title, b.title));
+  if (!list.length) { renderEmpty(`"${escapeHtml(state.search)}" için sonuç bulunamadı.`); return; }
+  $("mainContent").innerHTML = `
+    <div class="section-title">🔍 Arama Sonuçları <small>${list.length} kitap bulundu</small></div>
+    <div class="book-grid">${list.map(b => bookCardHtml(b, true)).join("")}</div>`;
+}
+
+function renderCatalog() {
+  const q = state.search.toLocaleLowerCase("tr");
+  const list = CATALOG_BOOKS.filter(b =>
+    !q || b.t.toLocaleLowerCase("tr").includes(q) || b.a.toLocaleLowerCase("tr").includes(q)
+  );
+  const owned = new Set(books.map(b => (b.title + "|" + b.author).toLocaleLowerCase("tr")));
+  let html = `<div class="section-title">🏛️ Katalog — Klasik &amp; Temel Eserler
+    <small>Kütüphanenize tek tıkla ekleyebileceğiniz seçki</small></div>`;
+  if (!list.length) { $("mainContent").innerHTML = html + emptyHtml("Katalogda bu aramaya uyan eser yok."); return; }
+  CATEGORIES.forEach(cat => {
+    const inCat = list.filter(b => b.c === cat.name);
+    if (!inCat.length) return;
+    html += `<div class="group-head">${cat.icon} ${escapeHtml(cat.name)} <small>${inCat.length} eser</small></div>
+      <div class="catalog-grid">` +
+      inCat.map(b => {
+        const has = owned.has((b.t + "|" + b.a).toLocaleLowerCase("tr"));
+        const cc = coverColors({ title: b.t, category: b.c });
+        return `<div class="catalog-card">
+          <span class="catalog-spine" style="--cov1:${cc.c1};--cov2:${cc.c2}"></span>
+          <div class="catalog-info">
+            <div class="catalog-title">${escapeHtml(b.t)}</div>
+            <div class="catalog-author">${escapeHtml(b.a)}</div>
+          </div>
+          <button class="add-btn ${has ? "added" : ""}" data-action="catalogAdd" data-title="${escapeHtml(b.t)}" data-author="${escapeHtml(b.a)}" data-cat="${escapeHtml(b.c)}">
+            ${has ? "✓ Kütüphanede" : "＋ Kütüphaneme Ekle"}
+          </button>
+        </div>`;
+      }).join("") + `</div>`;
+  });
+  $("mainContent").innerHTML = html;
+}
+
+function emptyHtml(msg) {
+  return `<div class="empty-state"><div class="big">🕮</div><p>${msg}</p></div>`;
+}
+function renderEmpty(msg) { $("mainContent").innerHTML = emptyHtml(msg); }
+
+// ==================== ANA RENDER ====================
+function render() {
+  renderHeaderStats();
+  renderBreadcrumb();
+  const inLibrary = state.tab === "library";
+  $("tabLibrary").classList.toggle("active", inLibrary);
+  $("tabCatalog").classList.toggle("active", !inLibrary);
+  $("viewToggle").style.display = inLibrary ? "" : "none";
+  $("addBookBtn").style.display = inLibrary ? "" : "none";
+  $("filterChips").style.display = (inLibrary && (state.mode === "all" || state.search)) ? "flex" : "none";
+  $("viewToggle").textContent = state.mode === "all" ? "🗂️ Klasör Görünümü" : "📖 Tüm Kitaplar";
+  $("viewToggle").classList.toggle("on", state.mode === "all");
+
+  if (!inLibrary) { renderCatalog(); return; }
+  if (state.search) { renderSearchResults(); return; }
+  if (state.mode === "all") { renderAllBooks(); return; }
+  if (state.category && state.author) { renderAuthorBooks(); return; }
+  if (state.category) { renderAuthors(); return; }
+  renderCategories();
+}
+
+// ==================== DETAY MODALI ====================
+function openDetail(id) {
+  const book = books.find(b => b.id === id);
+  if (!book) return;
+  const cat = catOf(book.category);
+  $("detailContent").innerHTML = `
+    <div class="detail-body">
+      <div class="detail-cover" style="position:relative">${coverHtml(book, true)}</div>
+      <div class="detail-info">
+        <h3>${escapeHtml(book.title)}</h3>
+        <div class="detail-author">✍️ ${escapeHtml(book.author)}</div>
+        <div class="detail-tags">
+          <span class="dtag dtag-cat" style="--cat-color:${cat.color}">${cat.icon} ${escapeHtml(cat.name)}</span>
+          <span class="dtag ${book.read ? "dtag-read" : "dtag-unread"}">${book.read ? "✓ Okundu" : "● Okunacak"}</span>
+        </div>
+        ${book.meta ? `<div class="detail-note-meta">ℹ️ ${escapeHtml(book.meta)}</div>` : ""}
+        <div class="detail-actions">
+          <button class="btn ${book.read ? "btn-outline" : "btn-primary"}" data-action="toggleRead" data-id="${book.id}" data-stay="1">
+            ${book.read ? "↩ Okunacak olarak işaretle" : "✓ Okundum"}
+          </button>
+          <button class="btn btn-outline" data-action="edit" data-id="${book.id}">✎ Düzenle</button>
+          <button class="btn btn-outline" data-action="delete" data-id="${book.id}" style="color:#a33d2e;border-color:#d9b3a9">🗑 Sil</button>
+        </div>
+      </div>
+    </div>
+    <div class="postit-wrap">
+      <div class="postit-label">📝 Özel Notlar</div>
+      <div class="postit">
+        <textarea id="detailNotes" placeholder="Bu kitapla ilgili düşünceleriniz, alıntılarınız, notlarınız…">${escapeHtml(book.notes)}</textarea>
+        <button class="postit-save" data-action="saveNotes" data-id="${book.id}">Notu Kaydet</button>
+      </div>
+    </div>`;
+  $("detailOverlay").classList.add("open");
+}
+
+// ==================== FORM (EKLE / DÜZENLE) ====================
+function openForm(id) {
+  editingId = id || null;
+  const sel = $("fCategory");
+  sel.innerHTML = CATEGORIES.map(c => `<option value="${escapeHtml(c.name)}">${c.icon} ${escapeHtml(c.name)}</option>`).join("");
+  if (editingId) {
+    const b = books.find(x => x.id === editingId);
+    if (!b) return;
+    $("formTitle").textContent = "Kitabı Düzenle";
+    $("fTitle").value = b.title; $("fAuthor").value = b.author;
+    sel.value = b.category; $("fCover").value = b.cover || "";
+    $("fRead").checked = b.read; $("fNotes").value = b.notes || "";
+  } else {
+    $("formTitle").textContent = "Yeni Kitap Ekle";
+    $("fTitle").value = ""; $("fAuthor").value = "";
+    sel.value = state.category || CATEGORIES[0].name;
+    $("fCover").value = ""; $("fRead").checked = false; $("fNotes").value = "";
+  }
+  $("formOverlay").classList.add("open");
+  setTimeout(() => $("fTitle").focus(), 60);
+}
+function saveForm() {
+  const title = $("fTitle").value.trim();
+  const author = $("fAuthor").value.trim();
+  if (!title || !author) { toast("⚠️ Kitap adı ve yazar zorunludur."); return; }
+  const data = {
+    title, author,
+    category: $("fCategory").value,
+    cover: $("fCover").value.trim(),
+    read: $("fRead").checked,
+    notes: $("fNotes").value.trim()
+  };
+  if (editingId) {
+    const b = books.find(x => x.id === editingId);
+    Object.assign(b, data);
+    toast(`✏️ "${title}" güncellendi.`);
+  } else {
+    books.push(Object.assign({ id: "b" + (nextId++), meta: "" }, data));
+    toast(`📚 "${title}" kütüphaneye eklendi — ${data.category} klasörüne yerleştirildi.`);
+  }
+  persist();
+  $("formOverlay").classList.remove("open");
+  editingId = null;
+  render();
+}
+
+// ==================== ONAY ====================
+function askConfirm(title, bodyHtml, fn) {
+  $("confirmTitle").textContent = title;
+  $("confirmBody").innerHTML = bodyHtml;
+  confirmAction = fn;
+  $("confirmOverlay").classList.add("open");
+}
+
+// ==================== EYLEMLER ====================
+function toggleRead(id, stayInDetail) {
+  const b = books.find(x => x.id === id);
+  if (!b) return;
+  b.read = !b.read;
+  persist();
+  render();
+  if (stayInDetail && $("detailOverlay").classList.contains("open")) openDetail(id);
+  toast(b.read ? `✅ "${b.title}" okundu olarak işaretlendi.` : `📖 "${b.title}" okunacaklar rafına taşındı.`);
+}
+function deleteBook(id) {
+  const b = books.find(x => x.id === id);
+  if (!b) return;
+  askConfirm("Kitabı Sil",
+    `<span class="warn-ico">🗑️</span>"<b>${escapeHtml(b.title)}</b>" (${escapeHtml(b.author)}) kütüphanenizden kalıcı olarak silinecek. Emin misiniz?`,
+    () => {
+      books = books.filter(x => x.id !== id);
+      persist();
+      $("detailOverlay").classList.remove("open");
+      render();
+      toast(`🗑️ "${b.title}" silindi.`);
+    });
+}
+function saveNotes(id) {
+  const b = books.find(x => x.id === id);
+  if (!b) return;
+  b.notes = $("detailNotes").value.trim();
+  persist();
+  render();
+  toast("📝 Not kaydedildi.");
+}
+function catalogAdd(title, author, cat) {
+  const exists = books.some(b => b.title.toLocaleLowerCase("tr") === title.toLocaleLowerCase("tr") && b.author.toLocaleLowerCase("tr") === author.toLocaleLowerCase("tr"));
+  if (exists) { toast("Bu kitap zaten kütüphanenizde."); return; }
+  books.push({ id: "b" + (nextId++), title, author, category: cat, read: false, cover: "", notes: "", meta: "" });
+  persist();
+  render();
+  toast(`📚 "${title}" kütüphanenize eklendi.`);
+}
+function resetData() {
+  askConfirm("Verileri Sıfırla",
+    `<span class="warn-ico">⚠️</span>Tüm değişiklikleriniz (eklenen kitaplar, okundu işaretleri, notlar) silinecek ve kütüphane <b>orijinal ${SEED_BOOKS.length} kitaplık listeye</b> geri dönecek. Bu işlem geri alınamaz.`,
+    () => {
+      store.clear();
+      books = seedBooks();
+      persist();
+      Object.assign(state, { tab: "library", mode: "folders", category: null, author: null, filter: "all", search: "" });
+      $("searchInput").value = "";
+      render();
+      toast("♻️ Kütüphane orijinal listeye sıfırlandı.");
+    });
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify({ books }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "kutuphanem-yedek.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("📤 Yedek dosyası indirildi.");
+}
+
+// ==================== OLAYLAR ====================
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-action],[data-nav],[data-close],[data-tab],[data-filter]");
+  // ayarlar menüsünü dış tıklamada kapat
+  if (!e.target.closest("#settingsMenu") && e.target.closest("#settingsBtn") === null) {
+    $("settingsMenu").classList.remove("open");
+  }
+  if (!el) return;
+
+  if (el.dataset.close) { $(el.dataset.close).classList.remove("open"); return; }
+
+  if (el.dataset.tab) {
+    state.tab = el.dataset.tab;
+    state.search = ""; $("searchInput").value = "";
+    render(); return;
+  }
+  if (el.dataset.filter) {
+    state.filter = el.dataset.filter;
+    document.querySelectorAll(".chip").forEach(c => c.className = "chip");
+    el.classList.add(el.dataset.filter === "all" ? "on-all" : el.dataset.filter === "read" ? "on-read" : "on-unread");
+    render(); return;
+  }
+  if (el.dataset.nav === "home") {
+    Object.assign(state, { mode: "folders", category: null, author: null, search: "" });
+    $("searchInput").value = "";
+    render(); return;
+  }
+  if (el.dataset.nav === "category") { state.author = null; render(); return; }
+
+  const act = el.dataset.action, id = el.dataset.id;
+  if (act === "openCategory") { state.category = el.dataset.cat; state.author = null; render(); }
+  else if (act === "openAuthor") { state.author = el.dataset.author; render(); }
+  else if (act === "detail") { openDetail(id); }
+  else if (act === "toggleRead") { toggleRead(id, el.dataset.stay === "1"); }
+  else if (act === "edit") { $("detailOverlay").classList.remove("open"); openForm(id); }
+  else if (act === "delete") { deleteBook(id); }
+  else if (act === "saveNotes") { saveNotes(id); }
+  else if (act === "catalogAdd") { catalogAdd(el.dataset.title, el.dataset.author, el.dataset.cat); }
+});
+
+$("settingsBtn").addEventListener("click", e => {
+  e.stopPropagation();
+  $("settingsMenu").classList.toggle("open");
+});
+$("resetBtn").addEventListener("click", () => { $("settingsMenu").classList.remove("open"); resetData(); });
+$("exportBtn").addEventListener("click", () => { $("settingsMenu").classList.remove("open"); exportData(); });
+$("addBookBtn").addEventListener("click", () => openForm(null));
+$("formSaveBtn").addEventListener("click", saveForm);
+$("viewToggle").addEventListener("click", () => {
+  state.mode = state.mode === "all" ? "folders" : "all";
+  state.category = null; state.author = null;
+  render();
+});
+$("searchInput").addEventListener("input", e => {
+  state.search = e.target.value.trim();
+  render();
+});
+$("confirmYesBtn").addEventListener("click", () => {
+  $("confirmOverlay").classList.remove("open");
+  if (confirmAction) { const fn = confirmAction; confirmAction = null; fn(); }
+});
+document.querySelectorAll(".overlay").forEach(ov => {
+  ov.addEventListener("click", e => { if (e.target === ov) ov.classList.remove("open"); });
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") document.querySelectorAll(".overlay.open").forEach(o => o.classList.remove("open"));
+});
+
+// ==================== İÇE AKTARMA ====================
+function importData(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    let data;
+    try { data = JSON.parse(reader.result); } catch (e) { toast("⚠️ Geçersiz JSON dosyası."); return; }
+    const list = Array.isArray(data) ? data : (data && data.books);
+    if (!Array.isArray(list) || !list.length || !list[0].title) { toast("⚠️ Bu dosya bir kütüphane yedeği değil."); return; }
+    askConfirm("Yedeği Geri Yükle",
+      `<span class="warn-ico">📥</span>Dosyada <b>${list.length}</b> kitap bulundu. Mevcut kütüphanenizin yerine bu yedek yüklenecek. Devam edilsin mi?`,
+      () => {
+        const validCats = new Set(CATEGORIES.map(c => c.name));
+        books = list.map((b, i) => ({
+          id: b.id || ("b" + (i + 1)),
+          title: String(b.title || ""),
+          author: String(b.author || "Bilinmeyen"),
+          category: validCats.has(b.category) ? b.category : "Mantık & Diğer",
+          read: !!b.read,
+          cover: b.cover || "",
+          notes: b.notes || "",
+          meta: b.meta || ""
+        }));
+        nextId = books.reduce((m, b) => {
+          const n = parseInt(String(b.id).replace(/\D/g, ""), 10);
+          return isNaN(n) ? m : Math.max(m, n + 1);
+        }, 1);
+        persist();
+        Object.assign(state, { tab: "library", mode: "folders", category: null, author: null, filter: "all", search: "" });
+        $("searchInput").value = "";
+        render();
+        toast(`📥 ${books.length} kitap içe aktarıldı.`);
+      });
+  };
+  reader.readAsText(file);
+}
+$("importBtn").addEventListener("click", () => { $("settingsMenu").classList.remove("open"); $("importFile").click(); });
+$("importFile").addEventListener("change", e => {
+  if (e.target.files && e.target.files[0]) importData(e.target.files[0]);
+  e.target.value = "";
+});
+
+// ==================== SERVICE WORKER (PWA) ====================
+if ("serviceWorker" in navigator &&
+    (location.protocol === "https:" || ["localhost", "127.0.0.1"].indexOf(location.hostname) !== -1)) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
+// ==================== BAŞLAT ====================
+initData();
+render();
+</script>
+</body>
+</html>
