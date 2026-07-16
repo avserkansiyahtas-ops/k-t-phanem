@@ -1,5 +1,5 @@
 // Kütüphanem — çevrimdışı çalışma için service worker
-const CACHE = "kutuphanem-v1";
+const CACHE = "kutuphanem-v3";
 const ASSETS = [
   "./",
   "./index.html",

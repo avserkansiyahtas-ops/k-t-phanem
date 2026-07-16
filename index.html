@@ -1419,7 +1419,7 @@ function importData(file) {
     })).filter(b => b.title);
     if (!pendingImport.length) { toast("⚠️ Dosyada geçerli kitap bulunamadı."); pendingImport = null; return; }
     $("importBody").innerHTML = `<span class="warn-ico">📥</span>Dosyada <b>${pendingImport.length}</b> kitap bulundu. Nasıl aktarılsın?<br><br>
-      <b>➕ Mevcutlara Ekle:</b> Kütüphaneniz korunur, listede olmayan yeni kitaplar eklenir (aynı yazar + eser varsa atlanır).<br><br>
+      <b>➕ Mevcutlara Ekle:</b> Yeni kitaplar eklenir; zaten kütüphanede olanların eksik kapak fotoğrafları tamamlanır. Okundu işaretleriniz ve notlarınız korunur.<br><br>
       <b>♻️ Tümünü Değiştir:</b> Mevcut kütüphane tamamen silinir, yerine bu liste yüklenir.`;
     $("importOverlay").classList.add("open");
   };
@@ -1429,12 +1429,21 @@ function doImport(mode) {
   if (!pendingImport) return;
   if (mode === "replace") { books = []; nextId = 1; }
   const key = b => (b.title + "|" + b.author).toLocaleLowerCase("tr");
-  const have = new Set(books.map(key));
-  let added = 0, skipped = 0;
+  const byKey = new Map(books.map(b => [key(b), b]));
+  let added = 0, updated = 0, same = 0;
   pendingImport.forEach(b => {
-    if (have.has(key(b))) { skipped++; return; }
-    have.add(key(b));
-    books.push(Object.assign({ id: "b" + (nextId++) }, b));
+    const ex = byKey.get(key(b));
+    if (ex) {
+      // Kitap zaten var: eksik alanları tamamla (okundu durumu ve notlara dokunma)
+      let changed = false;
+      if (b.cover && ex.cover !== b.cover) { ex.cover = b.cover; changed = true; }
+      if (b.meta && !ex.meta) { ex.meta = b.meta; changed = true; }
+      changed ? updated++ : same++;
+      return;
+    }
+    const nb = Object.assign({ id: "b" + (nextId++) }, b);
+    byKey.set(key(nb), nb);
+    books.push(nb);
     added++;
   });
   pendingImport = null;
@@ -1445,7 +1454,7 @@ function doImport(mode) {
   render();
   toast(mode === "replace"
     ? `♻️ Kütüphane değiştirildi: ${added} kitap yüklendi.`
-    : `➕ ${added} yeni kitap eklendi${skipped ? ", " + skipped + " tanesi zaten vardı" : ""}.`);
+    : `➕ ${added} eklendi, 🖼️ ${updated} güncellendi${same ? ", " + same + " değişmedi" : ""}.`);
 }
 $("importBtn").addEventListener("click", () => { $("settingsMenu").classList.remove("open"); $("importFile").click(); });
 $("importFile").addEventListener("change", e => {
